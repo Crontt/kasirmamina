@@ -535,4 +535,301 @@ function ubahIsi(namaMenu, isi, isChecked){
 }
 
 function ubahToping(namaMenu, namaToping, isChecked){
-  const state
+  const state  = getStateOpsi(namaMenu);
+  if(isChecked){
+    if(!state.toping.includes(namaToping)) state.toping.push(namaToping);
+  } else {
+    state.toping = state.toping.filter(x => x !== namaToping);
+  }
+}
+
+function masukkanVarianKeCart(namaMenu, hargaDasar, qtyOverride = null){
+  const state = getStateOpsi(namaMenu);
+  const inputQty = qtyOverride !== null ? qtyOverride : (jumlahSementara[namaMenu] || 1);
+  const qty = Math.max(1, parseInt(inputQty, 10) || 1);
+  const hargaSatuan = hargaDasar + hitungHargaToping(state.toping);
+  const key = buatVarianKey(namaMenu, state.isi, state.toping);
+
+  const idx = cart.findIndex(x => x.key === key);
+  if(idx !== -1){
+    cart[idx].qty += qty;
+  } else {
+    cart.push({
+      key: key,
+      namaDasar: namaMenu,
+      nama: namaMenu,
+      harga: hargaSatuan,
+      qty: qty,
+      isi: [...state.isi],
+      toping: [...state.toping]
+    });
+  }
+
+  jumlahSementara[namaMenu] = 0;
+  render();
+  animasi();
+  toggleOpen(2000);
+}
+
+function setJumlahLangsung(namaMenu, hargaDasar, nilaiBaru){
+  const qty = Math.max(0, parseInt(nilaiBaru, 10) || 0);
+  jumlahSementara[namaMenu] = qty;
+  if(qty > 0){
+    masukkanVarianKeCart(namaMenu, hargaDasar, qty);
+  }
+}
+
+function tambah(namaMenu, hargaDasar){
+  masukkanVarianKeCart(namaMenu, hargaDasar, 1);
+}
+
+function kurang(namaMenu){
+  for(let i = cart.length - 1; i >= 0; i--){
+    if(cart[i].namaDasar === namaMenu){
+      ubahQtyCart(i, -1);
+      return;
+    }
+  }
+}
+
+function ubahQtyCart(index, delta){
+  if(!cart[index]) return;
+  cart[index].qty += delta;
+  if(cart[index].qty <= 0){
+    cart.splice(index, 1);
+  }
+  render();
+}
+
+function buildMenu(arr = activeList){
+  activeList = arr;
+  const grid = document.getElementById('menuGrid');
+  if(!grid) return;
+
+  let html = '';
+  arr.forEach(m => {
+    const namaMenu = m[0];
+    const hargaDasar = m[1];
+    const tampilChecklist = menuBaksoChecklist.includes(namaMenu);
+    const state = getStateOpsi(namaMenu);
+    const qtyInput = jumlahSementara[namaMenu] || 0;
+
+    html += `
+    <div class='card item ${m[2]}'>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0;">
+        <div style="flex:1;min-width:0;">
+          <h3 style="margin:0 0 4px">${namaMenu}</h3>
+          <div class='price'>Rp${rupiah(hargaDasar)}</div>
+
+          ${tampilChecklist ? `
+          <div class="opsi-box">
+            <div style="color:#aaa;">Pilihan Isi</div>
+            <div class="isi-list">
+              ${opsiIsi.map(isi => `
+                <label class="opsi-label">
+                  <input type="checkbox"
+                    ${state.isi.includes(isi) ? 'checked' : ''}
+                    onchange="ubahIsi('${namaMenu}','${isi}',this.checked)"> ${isi}
+                </label>
+              `).join('')}
+            </div>
+
+            <div style="color:#ffd27d;margin-top:8px;">Toping (Opsional)</div>
+            <div class="toping-row">
+              ${opsiToping.map(t => `
+                <label class="opsi-label">
+                  <input type="checkbox"
+                    ${state.toping.includes(t.nama) ? 'checked' : ''}
+                    onchange="ubahToping('${namaMenu}','${t.nama}',this.checked)"> ${t.nama} (+${rupiah(t.harga)})
+                </label>
+              `).join('')}
+            </div>
+
+            <button class="btn-add" onclick="masukkanVarianKeCart('${namaMenu}',${hargaDasar})">+ Masukkan Varian</button>
+          </div>` : ''}
+        </div>
+
+        <div class="qty" style="margin-top:0;">
+          <button onclick="kurang('${namaMenu}')">−</button>
+          <input type="number" min="0" class="qty-input" value="${qtyInput}"
+            onchange="setJumlahLangsung('${namaMenu}',${hargaDasar},this.value)">
+          <button onclick="tambah('${namaMenu}',${hargaDasar})">+</button>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+function formatDetailItem(item){
+  const parts = [];
+  if(item.isi && item.isi.length > 0) parts.push('Isi: ' + item.isi.join(', '));
+  if(item.toping && item.toping.length > 0) parts.push('+ ' + item.toping.join(', '));
+  return parts.length > 0 ? ' <span style="color:#ffd27d">' + parts.join(' | ') + '</span>' : '';
+}
+
+function render(rebuild = true){
+  let total = 0, qty = 0, html = '';
+  cart.forEach((i, idx) => {
+    qty += i.qty;
+    total += i.qty * i.harga;
+    html += `
+      <div class="cart-row">
+        <div>${i.nama}${formatDetailItem(i)} x${i.qty} - Rp${rupiah(i.qty * i.harga)}</div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button class="cart-mini-btn" onclick="ubahQtyCart(${idx},-1)">−</button>
+          <button class="cart-mini-btn" onclick="ubahQtyCart(${idx},1)">+</button>
+        </div>
+      </div>`;
+  });
+
+  const totalFormatted = rupiah(total);
+  document.getElementById('jumlahItem').innerText = qty;
+  document.getElementById('badgeCart').innerText = qty;
+  document.getElementById('grandTotal').innerText = totalFormatted;
+  document.getElementById('checkoutTotal').innerText = totalFormatted;
+  document.getElementById('popupTotal').innerText = totalFormatted;
+  document.getElementById('listCart').innerHTML = html || 'Keranjang kosong';
+  document.getElementById('popupCart').innerHTML = html || 'Keranjang kosong';
+
+  sinkronRekapOtomatis();
+  if(rebuild) buildMenu(activeList);
+}
+
+function clearCartAutoCloseTimer(){
+  if(cartAutoCloseTimer){
+    clearTimeout(cartAutoCloseTimer);
+    cartAutoCloseTimer = null;
+  }
+}
+
+function toggleCart(){
+  let p = document.getElementById('cartPanel');
+  const sedangTerbuka = p.style.right === '0px';
+  clearCartAutoCloseTimer();
+  p.style.right = sedangTerbuka ? '-380px' : '0px';
+}
+
+function toggleOpen(autoCloseMs = 2000){
+  let p = document.getElementById('cartPanel');
+  p.style.right = '0px';
+  p.scrollTo({ top: 0, behavior: 'smooth' });
+  clearCartAutoCloseTimer();
+  if(autoCloseMs > 0){
+    cartAutoCloseTimer = setTimeout(() => {
+      p.style.right = '-380px';
+    }, autoCloseMs);
+  }
+}
+
+function animasi(){
+  document.getElementById('badgeCart').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300 });
+}
+
+function buatStruk(autoScroll = true){
+  if(cart.length === 0){
+    alert('Keranjang masih kosong! Masukkan jumlah atau klik + Masukkan Varian terlebih dahulu.');
+    return;
+  }
+  sinkronRekapOtomatis();
+  const meja = document.getElementById('meja').value || '-';
+  const waktu = new Date().toLocaleString('id-ID');
+  let barisItem = '';
+
+  cart.forEach(i => {
+    const catatan = [];
+    if(i.isi && i.isi.length > 0) catatan.push('Isi: ' + i.isi.join(', '));
+    if(i.toping && i.toping.length > 0) catatan.push('+ ' + i.toping.join(', '));
+    const detail = catatan.length > 0 ? '<div class="struk-detail">(' + catatan.join(' | ') + ')</div>' : '';
+
+    barisItem += `
+      <div class="struk-item">
+        <div class="struk-row">
+          <span><b>${i.nama}</b> x${i.qty}</span>
+          <span>Rp${rupiah(i.qty * i.harga)}</span>
+        </div>
+        ${detail}
+      </div>`;
+  });
+
+  const box = document.getElementById('strukBox');
+  box.innerHTML = `
+    <div class="struk-paper">
+      <div class="struk-header">
+        <div style="font-size:16px;font-weight:bold;">🍜 BAKSO MAMINA</div>
+        <div style="font-size:12px;">Struk Resmi Bakso Mamina</div>
+        <div style="font-size:11px;margin-top:4px;">${waktu}</div>
+        <div style="font-size:12px;margin-top:2px;">Meja/Nama: <b>${meja}</b></div>
+      </div>
+      ${barisItem}
+      <div class="struk-total">
+        <span>TOTAL</span>
+        <span>Rp${document.getElementById('checkoutTotal').innerText}</span>
+      </div>
+      <div class="struk-footer">Terima kasih atas pesanan Anda!</div>
+    </div>
+    <div class="checkout-actions no-print" style="justify-content:center;margin-top:12px;">
+      <button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      <button class="btn" style="background:#444" onclick="orderBaru()">✨ Order Baru</button>
+      <button class="btn btn2" onclick="document.getElementById('strukBox').style.display='none'">Tutup Struk</button>
+    </div>
+  `;
+  box.style.display = 'block';
+  if(autoScroll) box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function checkoutWA(){
+  if(cart.length === 0){
+    alert('Keranjang masih kosong! Masukkan jumlah atau klik + Masukkan Varian terlebih dahulu.');
+    return;
+  }
+  sinkronRekapOtomatis();
+  let meja = document.getElementById('meja').value || '-';
+  let txt = 'Halo, saya pesan%0A';
+  cart.forEach(i => {
+    txt += formatItemRekap(i) + ' = Rp' + rupiah(i.qty * i.harga) + '%0A';
+  });
+  txt += 'Meja/Nama: ' + meja + '%0ATotal: Rp' + document.getElementById('checkoutTotal').innerText;
+  window.open('https://wa.me/6285691916995?text=' + txt, '_blank');
+}
+
+function selesaikanOrder(){
+  if(cart.length === 0){
+    alert('Keranjang masih kosong! Masukkan jumlah atau klik + Masukkan Varian terlebih dahulu.');
+    return;
+  }
+  sinkronRekapOtomatis();
+  buatStruk(true);
+  activeOrderId = null;
+  sessionStorage.removeItem(STORAGE_ACTIVE_ID_KEY);
+  renderRincianOrder(ambilSemuaOrder());
+}
+
+function filterMenu(){
+  let q = document.getElementById('searchMenu').value.toLowerCase();
+  buildMenu(menu.filter(m => m[0].toLowerCase().includes(q)));
+}
+
+function filterKategori(k, btnEl){
+  document.getElementById('searchMenu').value = '';
+  document.querySelectorAll('#kategoriTabs .btn').forEach(b => b.classList.remove('active'));
+  if(btnEl) btnEl.classList.add('active');
+  if(k === 'all'){ buildMenu(menu); return; }
+  buildMenu(menu.filter(m => m[2] === k));
+}
+
+document.getElementById('meja').addEventListener('input', sinkronRekapOtomatis);
+window.addEventListener('storage', e => {
+  if(e.key === STORAGE_ORDERS_KEY) renderRincianOrder(ambilSemuaOrder());
+});
+
+// Cek order baru secara berkala setiap 15 detik
+setInterval(muatRincianOrder, 15000);
+
+buildMenu();
+render();
+muatRincianOrder();
+</script>
+</body>
+</html>
