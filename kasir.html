@@ -517,11 +517,23 @@ function hapusOrderDariSheet(orderId){
     body: JSON.stringify({ action: 'delete', id: orderId })
   }).catch(() => {});
 }
+  
+const ORDER_PER_HALAMAN = 10;
+let halamanOrderKasir = 1;
 
+function gantiHalamanOrder(delta){
+  halamanOrderKasir = Math.max(1, halamanOrderKasir + delta);
+  renderRincianOrder(ambilSemuaOrder());
+}
+  
 function renderRincianOrder(list){
   const body = document.getElementById('rincianOrderBody');
   const countBadge = document.getElementById('jumlahOrderMasuk');
   const labelTgl = document.getElementById('labelTanggalHariIni');
+  const pagerInfo = document.getElementById('pagerOrderInfo');
+  const btnPrev = document.getElementById('btnPrevOrder');
+  const btnNext = document.getElementById('btnNextOrder');
+
   if(labelTgl){
     labelTgl.innerText = new Date().toLocaleDateString('id-ID', {
       day: '2-digit',
@@ -535,8 +547,16 @@ function renderRincianOrder(list){
   if(countBadge) countBadge.innerText = orderHariIni.length;
 
   const terurutBaru = orderHariIni.slice().reverse();
-  body.innerHTML = terurutBaru.length
-    ? terurutBaru.map(o => {
+  const perHal = Number(ORDER_PER_HALAMAN) > 0 ? Number(ORDER_PER_HALAMAN) : 10;
+  const totalHalaman = Math.max(1, Math.ceil(terurutBaru.length / perHal));
+  if(halamanOrderKasir > totalHalaman) halamanOrderKasir = totalHalaman;
+  if(halamanOrderKasir < 1) halamanOrderKasir = 1;
+
+  const mulaiIdx = (halamanOrderKasir - 1) * perHal;
+  const barisHalaman = terurutBaru.slice(mulaiIdx, mulaiIdx + perHal);
+
+  body.innerHTML = barisHalaman.length
+    ? barisHalaman.map(o => {
         const sedangAktif = activeOrderId && o.id === activeOrderId;
         return `
           <tr style="${sedangAktif ? 'background:rgba(37,211,102,.10)' : ''}">
@@ -551,6 +571,12 @@ function renderRincianOrder(list){
         `;
       }).join('')
     : `<tr><td colspan="5" class="small">Belum ada pesanan hari ini.</td></tr>`;
+
+  if(pagerInfo){
+    pagerInfo.innerText = `Halaman ${halamanOrderKasir} dari ${totalHalaman} (menampilkan ${barisHalaman.length} dari ${terurutBaru.length} order hari ini)`;
+  }
+  if(btnPrev) btnPrev.disabled = halamanOrderKasir <= 1;
+  if(btnNext) btnNext.disabled = halamanOrderKasir >= totalHalaman;
 }
 
 async function muatRincianOrder(){
