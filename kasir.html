@@ -21,14 +21,44 @@ header img{width:82px;height:82px;border-radius:50%;border:3px solid #fff;object
 .topbar{
   position:sticky;
   top:0;
-  z-index:30;
+  z-index:40;
   background:#000;
   padding:10px 14px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
+  gap:10px;
   border-bottom:1px solid #262626;
+}
+.menu-toggle-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.hamburger-btn{
+  border:1px solid #333;
+  background:#1f1f1f;
+  color:#fff;
+  width:38px;
+  height:36px;
+  border-radius:10px;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.hamburger-btn:active{background:#333}
+.active-kat-pill{
+  font-size:12px;
+  color:#ffd27d;
+  background:#1b1b1b;
+  border:1px solid #333;
+  padding:5px 9px;
+  border-radius:999px;
+  white-space:nowrap;
 }
 .promo-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 .promo-text{display:inline-block;padding-right:20px;animation:jalanKananKeKiri 8s linear infinite}
@@ -37,47 +67,51 @@ header img{width:82px;height:82px;border-radius:50%;border:3px solid #fff;object
   100%{transform:translateX(-100%)}
 }
 
-.sticky-filter-bar{
-  position:sticky;
-  top:42px;
-  z-index:25;
-  background:var(--bg);
-  padding:10px 16px;
-  border-bottom:1px solid #262626;
+#katBackdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:88;
 }
-.sticky-filter-inner{
-  max-width:1100px;
-  margin:auto;
+#katDrawer{
+  position:fixed;
+  top:0;
+  left:-270px;
+  width:250px;
+  height:100%;
+  background:#141414;
+  z-index:95;
+  padding:16px;
+  transition:.28s ease;
+  box-shadow:8px 0 24px rgba(0,0,0,.5);
   display:flex;
-  align-items:center;
+  flex-direction:column;
+  gap:8px;
+  overflow-y:auto;
+}
+#katDrawer.open{left:0}
+.drawer-head{
+  display:flex;
   justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
+  align-items:center;
+  padding-bottom:10px;
+  border-bottom:1px solid #2a2a2a;
+  margin-bottom:4px;
 }
-.search-box{
-  flex:1 1 220px;
-  min-width:180px;
+.kat-item-btn{
+  width:100%;
+  text-align:left;
+  border:1px solid #2c2c2c;
+  background:#1f1f1f;
+  color:#fff;
+  padding:11px 13px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
 }
-.search-box input{
-  margin:0;
-  padding:9px 12px;
-  font-size:13px;
-}
-.tabs{
-  display:flex;
-  gap:6px;
-  flex-wrap:wrap;
-  justify-content:flex-end;
-  margin-left:auto;
-}
-.tabs .btn{
-  padding:8px 11px;
-  font-size:12px;
-  border-radius:10px;
-  background:#242424;
-  border:1px solid #333;
-}
-.tabs .btn.active{
+.kat-item-btn.active{
   background:var(--green);
   border-color:var(--green);
   color:#fff;
@@ -156,18 +190,13 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
 .struk-total{display:flex;justify-content:space-between;font-weight:bold;color:#ffd27d;margin-top:10px;font-size:15px}
 .struk-footer{text-align:center;margin-top:10px;font-size:12px;color:#bdbdbd}
 
-@media (max-width: 640px){
-  .sticky-filter-bar{padding:8px 12px}
-  .tabs{justify-content:flex-end;width:100%}
-}
-
 @media (prefers-reduced-motion: reduce){
   .brand-title,.promo-text{animation:none}
 }
 
 @media print{
   body{background:#fff !important;color:#000 !important}
-  header,.topbar,.sticky-filter-bar,#cartPanel,.tabs,.section,#menuGrid,#checkoutCard,#rincianOrderCard,.session-bar,.no-print{display:none !important}
+  header,.topbar,#katDrawer,#katBackdrop,#cartPanel,#searchMenu,.section,#menuGrid,#checkoutCard,#rincianOrderCard,.session-bar,.no-print{display:none !important}
   .wrap{max-width:100%;padding:0;margin:0}
   #strukBox{display:block !important;background:transparent !important;padding:0 !important;margin:0 !important;box-shadow:none !important}
   .struk-paper{background:#fff !important;color:#000 !important;border:1px dashed #000 !important;max-width:80mm;border-radius:0;padding:10px}
@@ -185,6 +214,21 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
   <div>Cigedug Rajadesa</div>
 </header>
 
+<div id="katBackdrop" onclick="tutupDrawerKategori()"></div>
+<aside id="katDrawer" aria-label="Kategori Menu">
+  <div class="drawer-head">
+    <b>📂 Kategori Menu</b>
+    <button class="cart-mini-btn" style="padding:5px 9px" onclick="tutupDrawerKategori()">✕</button>
+  </div>
+  <button class="kat-item-btn active" data-kat="all" onclick="pilihKategoriDrawer('all', 'Semua', this)">Semua Menu</button>
+  <button class="kat-item-btn" data-kat="bakso" onclick="pilihKategoriDrawer('bakso', 'Bakso', this)">🍜 Bakso</button>
+  <button class="kat-item-btn" data-kat="mie" onclick="pilihKategoriDrawer('mie', 'Mie', this)">🍝 Mie</button>
+  <button class="kat-item-btn" data-kat="dimsum" onclick="pilihKategoriDrawer('dimsum', 'Dimsum', this)">🥟 Dimsum</button>
+  <button class="kat-item-btn" data-kat="sate" onclick="pilihKategoriDrawer('sate', 'Sate', this)">🍢 Sate</button>
+  <button class="kat-item-btn" data-kat="minum" onclick="pilihKategoriDrawer('minum', 'Minuman', this)">🥤 Minuman</button>
+  <button class="kat-item-btn" data-kat="lain" onclick="pilihKategoriDrawer('lain', 'Lainya', this)">🍽️ Lainya</button>
+</aside>
+
 <div id="cartPanel">
   <h2>🛒 Keranjang</h2>
   <div id="popupCart"></div>
@@ -193,65 +237,24 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
 </div>
 
 <div class="topbar">
+  <div class="menu-toggle-wrap">
+    <button class="hamburger-btn" type="button" aria-label="Buka Kategori Menu" onclick="toggleDrawerKategori()">☰</button>
+    <span class="active-kat-pill" id="labelKategoriAktif">Semua</span>
+  </div>
   <div class="promo-track"><span class="promo-text">🎉 Sate Marangi Hanya 15.000 / 10 Tusuk,-</span></div>
   <div onclick="toggleCart()" style="cursor:pointer;position:relative;flex-shrink:0">🛒 <span class="badge" id="badgeCart">0</span> <span id="jumlahItem">0</span> | Rp<span id="grandTotal">0</span></div>
-</div>
-
-<div class="sticky-filter-bar">
-  <div class="sticky-filter-inner">
-    <div class="search-box">
-      <input id="searchMenu" placeholder="🔍 Cari menu..." onkeyup="filterMenu()">
-    </div>
-    <div class="tabs" id="kategoriTabs">
-      <button class="btn active" data-kat="all" onclick="filterKategori('all', this)">Semua</button>
-      <button class="btn" data-kat="bakso" onclick="filterKategori('bakso', this)">Bakso</button>
-      <button class="btn" data-kat="mie" onclick="filterKategori('mie', this)">Mie</button>
-      <button class="btn" data-kat="dimsum" onclick="filterKategori('dimsum', this)">Dimsum</button>
-      <button class="btn" data-kat="sate" onclick="filterKategori('sate', this)">Sate</button>
-      <button class="btn" data-kat="minum" onclick="filterKategori('minum', this)">Minuman</button>
-      <button class="btn" data-kat="lain" onclick="filterKategori('lain', this)">Lainya</button>
-    </div>
-  </div>
 </div>
 
 <div class="wrap">
   <div class="session-bar">
     <div>Login sebagai: <b id="labelUser">Kasir</b></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="btn btn-blue" style="padding:7px 12px;font-size:12px" href="#rincianOrderCard">📥 Lihat Rincian Order</a>
+      <a class="btn btn-blue" style="padding:7px 12px;font-size:12px" href="#rincianOrderCard">📥 Rincian Order Hari Ini</a>
       <button class="btn btn2" style="padding:7px 12px;font-size:12px" onclick="logoutAkun()">Logout</button>
     </div>
   </div>
 
-  <div class="card" id="rincianOrderCard" style="margin-bottom:14px;border:1px solid #2d2d2d">
-    <div class="order-masuk-header">
-      <div>
-        <b style="font-size:16px">📥 Rincian Order Masuk</b>
-        <span class="order-badge-count" id="jumlahOrderMasuk">0</span>
-        <div class="small" id="infoSyncOrder" style="margin-top:3px">Memuat daftar pesanan...</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-blue" style="padding:7px 12px;font-size:12px" onclick="muatRincianOrder()">🔄 Cek Order Baru</button>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table class="order-table">
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Meja / Nama</th>
-            <th>Rincian Pesanan</th>
-            <th>Total</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="rincianOrderBody">
-          <tr><td colspan="5" class="small">Belum ada pesanan masuk.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  <input id="searchMenu" placeholder="🔍 Cari menu..." onkeyup="filterMenu()">
 
   <h2 class="section">Daftar Menu</h2>
   <div class="grid" id="menuGrid"></div>
@@ -270,6 +273,37 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
     </div>
   </div>
   <div id="strukBox" class="card"></div>
+
+  <h2 class="section">Rincian Order Hari Ini</h2>
+  <div class="card" id="rincianOrderCard" style="margin-bottom:24px;border:1px solid #2d2d2d">
+    <div class="order-masuk-header">
+      <div>
+        <b style="font-size:16px">📥 Order Masuk (<span id="labelTanggalHariIni">Hari Ini</span>)</b>
+        <span class="order-badge-count" id="jumlahOrderMasuk">0</span>
+        <div class="small" id="infoSyncOrder" style="margin-top:3px">Memuat daftar pesanan hari ini...</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-blue" style="padding:7px 12px;font-size:12px" onclick="muatRincianOrder()">🔄 Cek Order Baru</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Meja / Nama</th>
+            <th>Rincian Pesanan</th>
+            <th>Total</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="rincianOrderBody">
+          <tr><td colspan="5" class="small">Belum ada pesanan hari ini.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -295,8 +329,8 @@ let cart = [];
 let pilihanSementara = {};
 let jumlahSementara = {};
 let cartAutoCloseTimer = null;
+let drawerAutoCloseTimer = null;
 let activeOrderId = sessionStorage.getItem(STORAGE_ACTIVE_ID_KEY) || null;
-let daftarOrderTersimpan = [];
 
 const menu = [
   ['Bakso 1/2', 5000, 'bakso'],['Bakso Daging', 10000, 'bakso'], ['Bakso Urat', 15000, 'bakso'], ['Bakso Mercon', 15000, 'bakso'],
@@ -333,6 +367,85 @@ let activeList = menu;
 
 function rupiah(n){ return Number(n || 0).toLocaleString('id-ID'); }
 
+function parseTanggalOrder(o){
+  if(!o) return null;
+  const raw = o.timestamp || o.waktuTeks || '';
+  if(!raw) return null;
+
+  const dStandar = new Date(raw);
+  if(!isNaN(dStandar.getTime())) return dStandar;
+
+  const matchId = String(raw).trim().match(
+    /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/
+  );
+  if(matchId){
+    const dId = new Date(
+      parseInt(matchId[3], 10),
+      parseInt(matchId[2], 10) - 1,
+      parseInt(matchId[1], 10)
+    );
+    if(!isNaN(dId.getTime())) return dId;
+  }
+  return null;
+}
+
+function filterOrderHariIni(list){
+  const arr = Array.isArray(list) ? list : [];
+  const now = new Date();
+  const thn = now.getFullYear();
+  const bln = now.getMonth();
+  const tgl = now.getDate();
+
+  return arr.filter(o => {
+    const d = parseTanggalOrder(o);
+    if(!d) return false;
+    return d.getFullYear() === thn && d.getMonth() === bln && d.getDate() === tgl;
+  });
+}
+
+function bukaDrawerKategori(){
+  const drawer = document.getElementById('katDrawer');
+  const backdrop = document.getElementById('katBackdrop');
+  if(drawer) drawer.classList.add('open');
+  if(backdrop) backdrop.style.display = 'block';
+  clearTimeout(drawerAutoCloseTimer);
+  drawerAutoCloseTimer = setTimeout(tutupDrawerKategori, 6000);
+}
+
+function tutupDrawerKategori(){
+  const drawer = document.getElementById('katDrawer');
+  const backdrop = document.getElementById('katBackdrop');
+  if(drawer) drawer.classList.remove('open');
+  if(backdrop) backdrop.style.display = 'none';
+  clearTimeout(drawerAutoCloseTimer);
+}
+
+function toggleDrawerKategori(){
+  const drawer = document.getElementById('katDrawer');
+  if(drawer && drawer.classList.contains('open')){
+    tutupDrawerKategori();
+  } else {
+    bukaDrawerKategori();
+  }
+}
+
+function pilihKategoriDrawer(k, label, btnEl){
+  document.getElementById('searchMenu').value = '';
+  document.querySelectorAll('#katDrawer .kat-item-btn').forEach(b => b.classList.remove('active'));
+  if(btnEl) btnEl.classList.add('active');
+  const pill = document.getElementById('labelKategoriAktif');
+  if(pill) pill.innerText = label;
+
+  if(k === 'all'){
+    buildMenu(menu);
+  } else {
+    buildMenu(menu.filter(m => m[2] === k));
+  }
+  tutupDrawerKategori();
+  const grid = document.getElementById('menuGrid');
+  if(grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function ambilSemuaOrder(){
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
@@ -344,7 +457,6 @@ function ambilSemuaOrder(){
 
 function simpanSemuaOrder(list){
   localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(list));
-  daftarOrderTersimpan = list;
   renderRincianOrder(list);
 }
 
@@ -369,12 +481,20 @@ function hapusOrderDariSheet(orderId){
 function renderRincianOrder(list){
   const body = document.getElementById('rincianOrderBody');
   const countBadge = document.getElementById('jumlahOrderMasuk');
+  const labelTgl = document.getElementById('labelTanggalHariIni');
+  if(labelTgl){
+    labelTgl.innerText = new Date().toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+  }
   if(!body) return;
 
-  const arr = Array.isArray(list) ? list : [];
-  if(countBadge) countBadge.innerText = arr.length;
+  const orderHariIni = filterOrderHariIni(list);
+  if(countBadge) countBadge.innerText = orderHariIni.length;
 
-  const terurutBaru = arr.slice().reverse();
+  const terurutBaru = orderHariIni.slice().reverse();
   body.innerHTML = terurutBaru.length
     ? terurutBaru.map(o => {
         const sedangAktif = activeOrderId && o.id === activeOrderId;
@@ -390,7 +510,7 @@ function renderRincianOrder(list){
           </tr>
         `;
       }).join('')
-    : `<tr><td colspan="5" class="small">Belum ada pesanan masuk.</td></tr>`;
+    : `<tr><td colspan="5" class="small">Belum ada pesanan hari ini.</td></tr>`;
 }
 
 async function muatRincianOrder(){
@@ -401,20 +521,20 @@ async function muatRincianOrder(){
       const data = await res.json();
       const arr = Array.isArray(data) ? data : (Array.isArray(data.orders) ? data.orders : []);
       localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(arr));
-      daftarOrderTersimpan = arr;
+      const hariIniCount = filterOrderHariIni(arr).length;
       renderRincianOrder(arr);
       if(infoEl){
-        infoEl.innerText = `Tersinkron (${arr.length} order) • Pembaruan: ${new Date().toLocaleTimeString('id-ID')}`;
-      }
+        infoEl.innerText = `Tersinkron (${hariIniCount} order hari ini) • Pembaruan: ${new Date().toLocaleTimeString('id-ID')}`;
+  }
       return;
     }
   } catch (e) {}
 
   const lokal = ambilSemuaOrder();
-  daftarOrderTersimpan = lokal;
+  const hariIniCount = filterOrderHariIni(lokal).length;
   renderRincianOrder(lokal);
   if(infoEl){
-    infoEl.innerText = `Data lokal (${lokal.length} order) • ${new Date().toLocaleTimeString('id-ID')}`;
+    infoEl.innerText = `Data lokal (${hariIniCount} order hari ini) • ${new Date().toLocaleTimeString('id-ID')}`;
   }
 }
 
@@ -535,7 +655,7 @@ function ubahIsi(namaMenu, isi, isChecked){
 }
 
 function ubahToping(namaMenu, namaToping, isChecked){
-  const state  = getStateOpsi(namaMenu);
+  const state = getStateOpsi(namaMenu);
   if(isChecked){
     if(!state.toping.includes(namaToping)) state.toping.push(namaToping);
   } else {
@@ -811,20 +931,11 @@ function filterMenu(){
   buildMenu(menu.filter(m => m[0].toLowerCase().includes(q)));
 }
 
-function filterKategori(k, btnEl){
-  document.getElementById('searchMenu').value = '';
-  document.querySelectorAll('#kategoriTabs .btn').forEach(b => b.classList.remove('active'));
-  if(btnEl) btnEl.classList.add('active');
-  if(k === 'all'){ buildMenu(menu); return; }
-  buildMenu(menu.filter(m => m[2] === k));
-}
-
 document.getElementById('meja').addEventListener('input', sinkronRekapOtomatis);
 window.addEventListener('storage', e => {
   if(e.key === STORAGE_ORDERS_KEY) renderRincianOrder(ambilSemuaOrder());
 });
 
-// Cek order baru secara berkala setiap 15 detik
 setInterval(muatRincianOrder, 15000);
 
 buildMenu();
