@@ -5,15 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Admin — Bakso Mamina</title>
 <style>
-:root{--bg:#121212;--card:#1f1f1f;--text:#fff;--muted:#bdbdbd;--accent:#ff3b30;--green:#25D366;--gold:#ffd27d;--border:#333}
+:root{--bg:#121212;--card:#1f1f1f;--text:#fff;--muted:#bdbdbd;--accent:#ff3b30;--green:#25D366;--gold:#ffd27d;--border:#333;--blue:#3a6ea5}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{padding:18px;text-align:center;background:linear-gradient(135deg,#4a0404,#8b0000)}
+header{padding:16px 18px;text-align:center;background:linear-gradient(135deg,#4a0404,#8b0000);position:relative}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:#000;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid #262626;
+}
+.menu-toggle-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.hamburger-btn{
+  border:1px solid #333;
+  background:#1f1f1f;
+  color:#fff;
+  width:40px;
+  height:38px;
+  border-radius:10px;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.hamburger-btn:active{background:#333}
+.active-sec-pill{
+  font-size:12px;
+  color:var(--gold);
+  background:#1b1b1b;
+  border:1px solid #333;
+  padding:6px 10px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+#navBackdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:88;
+}
+#navDrawer{
+  position:fixed;
+  top:0;
+  left:-280px;
+  width:260px;
+  height:100%;
+  background:#141414;
+  z-index:95;
+  padding:16px;
+  transition:.28s ease;
+  box-shadow:8px 0 24px rgba(0,0,0,.5);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  overflow-y:auto;
+}
+#navDrawer.open{left:0}
+.drawer-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:10px;
+  border-bottom:1px solid #2a2a2a;
+  margin-bottom:4px;
+}
+.nav-item-btn{
+  width:100%;
+  text-align:left;
+  border:1px solid #2c2c2c;
+  background:#1f1f1f;
+  color:#fff;
+  padding:11px 13px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.nav-item-btn.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
 .wrap{max-width:1100px;margin:auto;padding:16px}
 .nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .btn{border:none;background:var(--green);color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block}
 .btn-danger{background:var(--accent)}
-.btn-nav{background:#3a6ea5}
+.btn-nav{background:var(--blue)}
 .btn-nav:disabled{opacity:.4;cursor:not-allowed}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .tab-btn{border:1px solid var(--border);background:#1b1b1b;color:var(--text);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:bold}
@@ -26,32 +116,57 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 th,td{padding:10px;border-bottom:1px solid #2d2d2d;text-align:left;vertical-align:top}
 th{color:var(--gold);background:#181818}
 .pesanan-cell{white-space:pre-line;line-height:1.45;font-size:13px;min-width:170px;}
-.varian-tag{font-size:13px;}
 @media (max-width: 600px){
   th,td{padding:8px 6px;}
   .pesanan-cell{font-size:13px;line-height:1.45;min-width:170px;word-break:break-word;}
-  .varian-tag{font-size:13px;}}
+}
 .table-wrap{overflow-x:auto}
 .note{color:var(--muted);font-size:12px;margin-top:8px}
 .badge-rank{display:inline-block;padding:2px 8px;border-radius:999px;background:#2b2b2b;color:var(--gold);font-weight:bold;font-size:12px}
 .badge-top{background:#8b0000;color:#fff}
 .pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
 .pager-info{font-size:13px;color:var(--muted)}
+.dashboard-section{display:none}
+.dashboard-section.active{display:block}
+.chart-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.chart-box{width:100%;overflow-x:auto;background:#161616;border:1px solid #2d2d2d;border-radius:12px;padding:12px}
+.chart-canvas{display:block;width:100%;min-width:460px;height:260px}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
-  <h1>📊 Dashboard Omzet Penjualan Bakso Mamina</h1>
+  <h1 style="margin:0 0 4px">📊 Dashboard Omzet Penjualan Bakso Mamina</h1>
   <div>Akses Khusus Admin</div>
 </header>
 
+<div id="navBackdrop" onclick="tutupDrawerMenu()"></div>
+<aside id="navDrawer" aria-label="Menu Navigasi Dashboard">
+  <div class="drawer-head">
+    <b>📂 Menu Dashboard</b>
+    <button style="border:none;background:#333;color:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;font-weight:bold" onclick="tutupDrawerMenu()">✕</button>
+  </div>
+  <button class="nav-item-btn active" id="nav-grafik" onclick="pilihSection('grafik', '📈 Grafik Penjualan', this)">📈 Grafik Penjualan</button>
+  <button class="nav-item-btn" id="nav-omzet" onclick="pilihSection('omzet', '💰 Omzet Penjualan', this)">💰 Omzet Penjualan</button>
+  <button class="nav-item-btn" id="nav-terlaris" onclick="pilihSection('terlaris', '🏆 Menu Terlaris', this)">🏆 Menu Terlaris</button>
+  <button class="nav-item-btn" id="nav-rekap" onclick="pilihSection('rekap', '📋 Ringkasan Rekap', this)">📋 Ringkasan Rekap</button>
+  <button class="nav-item-btn" id="nav-order" onclick="pilihSection('order', '🧾 Order Otomatis', this)">🧾 Order Otomatis</button>
+  <button class="nav-item-btn" id="nav-semua" onclick="pilihSection('semua', '📑 Tampilkan Semua Bagian', this)">📑 Tampilkan Semua</button>
+</aside>
+
+<div class="topbar">
+  <div class="menu-toggle-wrap">
+    <button class="hamburger-btn" type="button" aria-label="Buka Menu Dashboard" onclick="toggleDrawerMenu()">☰</button>
+    <span class="active-sec-pill" id="labelSectionAktif">📈 Grafik Penjualan</span>
+  </div>
+  <div style="font-size:12px;color:var(--muted)">Login: <b id="labelUser" style="color:#fff">Admin</b></div>
+</div>
+
 <div class="wrap">
   <div class="nav-bar">
-    <div>Login sebagai: <b id="labelUser">Admin</b></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" onclick="muatData()">🔄 Refresh Rekap</button>
       <button class="btn btn-nav" onclick="toggleJsonBox()">📄 Lihat JSON</button>
-      <button class="btn btn-danger" onclick="resetRekap()">🗑️ Hapus Rekap Lokal</button>
       <button class="btn btn-danger" onclick="logoutAkun()">Logout</button>
     </div>
   </div>
@@ -72,97 +187,184 @@ th{color:var(--gold);background:#181818}
     <button class="tab-btn" id="tab-semua" onclick="setPeriode('semua')">Semua Data</button>
   </div>
   <div id="filterTanggalBox" style="display:none;margin:10px 0 14px;align-items:center;gap:10px;flex-wrap:wrap">
-  <label for="inputTanggal" class="label" style="font-size:13px">Pilih Tanggal:</label>
-  <input type="date" id="inputTanggal" onchange="ubahTanggalFilter(this.value)"
-    style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#1b1b1b;color:#fff;font-size:13px">
-  <button class="btn btn-nav" style="padding:8px 12px;font-size:12px" onclick="setTanggalHariIni()">Hari Ini</button>
+    <label for="inputTanggal" class="label" style="font-size:13px">Pilih Tanggal:</label>
+    <input type="date" id="inputTanggal" onchange="ubahTanggalFilter(this.value)"
+      style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#1b1b1b;color:#fff;font-size:13px">
+    <button class="btn btn-nav" style="padding:8px 12px;font-size:12px" onclick="setTanggalHariIni()">Hari Ini</button>
   </div>
 
-  <div class="stats">
+  <section id="sec-grafik" class="dashboard-section active">
     <div class="card">
-      <div class="label">Omzet Periode Terpilih</div>
-      <div class="val" id="omzetPeriode">Rp0</div>
+      <div class="chart-header">
+        <div>
+          <h2 style="margin:0">📈 Grafik Penjualan</h2>
+          <div class="note" id="chartSubtitle" style="margin-top:4px">Tren omzet berdasarkan periode terpilih</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="tab-btn active" id="chartMode-omzet" style="padding:6px 10px;font-size:12px" onclick="setChartMetric('omzet')">Omzet (Rp)</button>
+          <button class="tab-btn" id="chartMode-porsi" style="padding:6px 10px;font-size:12px" onclick="setChartMetric('porsi')">Porsi Terjual</button>
+          <button class="tab-btn" id="chartMode-order" style="padding:6px 10px;font-size:12px" onclick="setChartMetric('order')">Jumlah Order</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="salesChart" class="chart-canvas"></canvas>
+      </div>
+      <div class="chart-legend" id="chartSummaryInfo"></div>
     </div>
-    <div class="card">
-      <div class="label">Jumlah Order</div>
-      <div class="val" id="jumlahOrder">0</div>
-    </div>
-    <div class="card">
-      <div class="label">Total Porsi Terjual</div>
-      <div class="val" id="jumlahPorsi">0</div>
-    </div>
-    <div class="card">
-      <div class="label">Menu Terlaris</div>
-      <div class="val" id="juaraMenu">-</div>
-    </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2 style="margin:0 0 8px">🏆 Menu Terlaris</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:70px">Rank</th>
-            <th>Nama Menu</th>
-            <th>Total Porsi Terjual</th>
-            <th>Frekuensi Muncul di Order</th>
-          </tr>
-        </thead>
-        <tbody id="terlarisBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:14px">
-    <h2 style="margin:0 0 8px">Ringkasan Rekap</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Periode</th>
-            <th>Jumlah Order</th>
-            <th>Total Porsi</th>
-            <th>Omzet</th>
-          </tr>
-        </thead>
-        <tbody id="rekapBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:14px">
-    <h2 style="margin:0 0 8px">Rincian Order Otomatis</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Meja / Nama</th>
-            <th>Pesanan</th>
-            <th>Total</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="detailBody"></tbody>
-      </table>
-    </div>
-
-    <div class="pager">
-      <div class="pager-info" id="pagerInfo">Halaman 1 dari 1</div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-nav" id="btnPrev" onclick="gantiHalaman(-1)">← Prev</button>
-        <button class="btn" id="btnNext" onclick="gantiHalaman(1)">Next →</button>
+  <section id="sec-omzet" class="dashboard-section" style="margin-top:14px">
+    <h2 style="margin:0 0 8px">💰 Omzet Penjualan</h2>
+    <div class="stats">
+      <div class="card">
+        <div class="label">Omzet Periode Terpilih</div>
+        <div class="val" id="omzetPeriode">Rp0</div>
+      </div>
+      <div class="card">
+        <div class="label">Jumlah Order</div>
+        <div class="val" id="jumlahOrder">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Porsi Terjual</div>
+        <div class="val" id="jumlahPorsi">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Menu Terlaris</div>
+        <div class="val" id="juaraMenu">-</div>
       </div>
     </div>
+  </section>
 
-    <div class="note" id="statusInfo"></div>
-  </div>
+  <section id="sec-terlaris" class="dashboard-section" style="margin-top:14px">
+    <div class="card">
+      <h2 style="margin:0 0 8px">🏆 Menu Terlaris</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px">Rank</th>
+              <th>Nama Menu</th>
+              <th>Total Porsi Terjual</th>
+              <th>Frekuensi Muncul di Order</th>
+            </tr>
+          </thead>
+          <tbody id="terlarisBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-rekap" class="dashboard-section" style="margin-top:14px">
+    <div class="card">
+      <h2 style="margin:0 0 8px">📋 Ringkasan Rekap</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th>
+              <th>Jumlah Order</th>
+              <th>Total Porsi</th>
+              <th>Omzet</th>
+            </tr>
+          </thead>
+          <tbody id="rekapBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-order" class="dashboard-section" style="margin-top:14px">
+    <div class="card">
+      <h2 style="margin:0 0 8px">🧾 Rincian Order Otomatis</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Meja / Nama</th>
+              <th>Pesanan</th>
+              <th>Total</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <div class="pager-info" id="pagerInfo">Halaman 1 dari 1</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-nav" id="btnPrev" onclick="gantiHalaman(-1)">← Prev</button>
+          <button class="btn" id="btnNext" onclick="gantiHalaman(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note" id="statusInfo" style="margin-top:12px"></div>
 </div>
 
-
- <script>
+<script>
 let tanggalTerpilih = '';
+let sectionAktif = 'grafik';
+let chartMetric = 'omzet';
+let drawerAutoCloseTimer = null;
+
+function bukaDrawerMenu(){
+  const drawer = document.getElementById('navDrawer');
+  const backdrop = document.getElementById('navBackdrop');
+  if(drawer) drawer.classList.add('open');
+  if(backdrop) backdrop.style.display = 'block';
+  clearTimeout(drawerAutoCloseTimer);
+  drawerAutoCloseTimer = setTimeout(tutupDrawerMenu, 6000);
+}
+
+function tutupDrawerMenu(){
+  const drawer = document.getElementById('navDrawer');
+  const backdrop = document.getElementById('navBackdrop');
+  if(drawer) drawer.classList.remove('open');
+  if(backdrop) backdrop.style.display = 'none';
+  clearTimeout(drawerAutoCloseTimer);
+}
+
+function toggleDrawerMenu(){
+  const drawer = document.getElementById('navDrawer');
+  if(drawer && drawer.classList.contains('open')){
+    tutupDrawerMenu();
+  } else {
+    bukaDrawerMenu();
+  }
+}
+
+function pilihSection(secKey, label, btnEl){
+  sectionAktif = secKey;
+  document.querySelectorAll('#navDrawer .nav-item-btn').forEach(b => b.classList.remove('active'));
+  if(btnEl) btnEl.classList.add('active');
+  const pill = document.getElementById('labelSectionAktif');
+  if(pill) pill.innerText = label;
+
+  const sections = document.querySelectorAll('.dashboard-section');
+  sections.forEach(sec => {
+    if(secKey === 'semua'){
+      sec.classList.add('active');
+    } else {
+      sec.classList.toggle('active', sec.id === 'sec-' + secKey);
+    }
+  });
+
+  tutupDrawerMenu();
+  if(secKey === 'grafik' || secKey === 'semua'){
+    renderGrafikPenjualan();
+  }
+}
+
+function setChartMetric(metric){
+  chartMetric = metric;
+  document.querySelectorAll('[id^="chartMode-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('chartMode-' + metric);
+  if(btn) btn.classList.add('active');
+  renderGrafikPenjualan();
+}
 
 function formatTanggalInput(d = new Date()){
   const thn = d.getFullYear();
@@ -173,9 +375,30 @@ function formatTanggalInput(d = new Date()){
 
 function parseTanggal(item){
   if(!item) return null;
-  if(item.timestamp){
-    const d = new Date(item.timestamp);
-    if(!isNaN(d.getTime())) return d;
+  const raw = item.timestamp || item.waktuTeks || '';
+  if(!raw) return null;
+
+  if(typeof raw === 'number'){
+    const dNum = new Date(raw);
+    return isNaN(dNum.getTime()) ? null : dNum;
+  }
+
+  const str = String(raw).trim();
+  const dStandar = new Date(str);
+  if(!isNaN(dStandar.getTime())) return dStandar;
+
+  const matchId = str.match(
+    /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?)?/
+  );
+  if(matchId){
+    const hari = parseInt(matchId[1], 10);
+    const bulan = parseInt(matchId[2], 10) - 1;
+    const tahun = parseInt(matchId[3], 10);
+    const jam = parseInt(matchId[4] || '0', 10);
+    const menit = parseInt(matchId[5] || '0', 10);
+    const detik = parseInt(matchId[6] || '0', 10);
+    const dId = new Date(tahun, bulan, hari, jam, menit, detik);
+    if(!isNaN(dId.getTime())) return dId;
   }
   return null;
 }
@@ -219,7 +442,7 @@ function setPeriode(mode){
   periodeAktif = mode;
   halamanAktif = 1;
 
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
   const aktifBtn = document.getElementById('tab-' + mode);
   if(aktifBtn) aktifBtn.classList.add('active');
 
@@ -302,19 +525,179 @@ function gantiHalaman(delta){
   renderDashboard();
 }
 
+function siapkanDataGrafik(terfilter){
+  const buckets = new Map();
+
+  if(periodeAktif === 'harian' || periodeAktif === 'tanggal'){
+    for(let jam = 8; jam <= 22; jam++){
+      const key = String(jam).padStart(2, '0') + ':00';
+      buckets.set(key, { label: key, omzet: 0, porsi: 0, order: 0 });
+    }
+    terfilter.forEach(trx => {
+      if(!trx.tanggalObj) return;
+      const jam = trx.tanggalObj.getHours();
+      const key = String(jam).padStart(2, '0') + ':00';
+      if(!buckets.has(key)){
+        buckets.set(key, { label: key, omzet: 0, porsi: 0, order: 0 });
+      }
+      const b = buckets.get(key);
+      b.omzet += trx.totalAngka;
+      b.porsi += trx.porsi;
+      b.order += 1;
+    });
+    return Array.from(buckets.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  terfilter.forEach(trx => {
+    const t = trx.tanggalObj;
+    const key = t
+      ? `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+      : 'Tanpa Tgl';
+    const label = t
+      ? t.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
+      : 'Tanpa Tgl';
+    if(!buckets.has(key)){
+      buckets.set(key, { key, label, omzet: 0, porsi: 0, order: 0 });
+    }
+    const b = buckets.get(key);
+    b.omzet += trx.totalAngka;
+    b.porsi += trx.porsi;
+    b.order += 1;
+  });
+
+  const arr = Array.from(buckets.values()).sort((a, b) => (a.key || '').localeCompare(b.key || ''));
+  return arr.slice(-14);
+}
+
+function renderGrafikPenjualan(){
+  const canvas = document.getElementById('salesChart');
+  if(!canvas) return;
+
+  const terfilter = semuaTransaksi.filter(x => masukPeriode(x.tanggalObj, periodeAktif));
+  const series = siapkanDataGrafik(terfilter);
+
+  const labelModeMap = {
+    omzet: 'Omzet Penjualan (Rp)',
+    porsi: 'Total Porsi Terjual',
+    order: 'Jumlah Order'
+  };
+  const subtitleEl = document.getElementById('chartSubtitle');
+  if(subtitleEl){
+    subtitleEl.innerText = `Menampilkan ${labelModeMap[chartMetric]} — Periode: ${periodeAktif.toUpperCase()}`;
+  }
+
+  const totalNilai = series.reduce((s, d) => s + d[chartMetric], 0);
+  const puncak = series.reduce((max, d) => (d[chartMetric] > max[chartMetric] ? d : max), { label: '-', omzet: 0, porsi: 0, order: 0 });
+  const summaryEl = document.getElementById('chartSummaryInfo');
+  if(summaryEl){
+    const formatVal = v => chartMetric === 'omzet' ? rupiah(v) : `${v} ${chartMetric === 'porsi' ? 'porsi' : 'order'}`;
+    summaryEl.innerHTML = `
+      <span>Total Periode: <b style="color:#ffd27d">${formatVal(totalNilai)}</b></span>
+      <span>• Puncak: <b style="color:#25D366">${puncak.label} (${formatVal(puncak[chartMetric])})</b></span>
+    `;
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = Math.max(460, canvas.parentElement.clientWidth - 24);
+  const cssHeight = 260;
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  canvas.style.width = cssWidth + 'px';
+  canvas.style.height = cssHeight + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const padLeft = 64;
+  const padRight = 20;
+  const padTop = 24;
+  const padBottom = 38;
+  const plotW = cssWidth - padLeft - padRight;
+  const plotH = cssHeight - padTop - padBottom;
+
+  const maxVal = Math.max(1, ...series.map(d => d[chartMetric]));
+
+  ctx.strokeStyle = '#2b2b2b';
+  ctx.fillStyle = '#9e9e9e';
+  ctx.font = '11px Arial';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+
+  const steps = 4;
+  for(let i = 0; i <= steps; i++){
+    const ratio = i / steps;
+    const y = padTop + plotH - (ratio * plotH);
+    const val = Math.round(maxVal * ratio);
+    ctx.beginPath();
+    ctx.moveTo(padLeft, y);
+    ctx.lineTo(cssWidth - padRight, y);
+    ctx.stroke();
+
+    const yText = chartMetric === 'omzet'
+      ? (val >= 1000 ? 'Rp' + Math.round(val / 1000) + 'rb' : 'Rp' + val)
+      : String(val);
+    ctx.fillText(yText, padLeft - 8, y);
+  }
+
+  if(series.length === 0){
+    ctx.fillStyle = '#bdbdbd';
+    ctx.font = '13px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Belum ada data transaksi pada periode ini.', cssWidth / 2, cssHeight / 2);
+    return;
+  }
+
+  const slotW = plotW / series.length;
+  const barW = Math.min(34, Math.max(10, slotW * 0.55));
+  const points = [];
+
+  series.forEach((d, idx) => {
+    const val = d[chartMetric];
+    const barH = (val / maxVal) * plotH;
+    const cx = padLeft + slotW * idx + slotW / 2;
+    const x = cx - barW / 2;
+    const y = padTop + plotH - barH;
+    points.push({ cx, y, val, label: d.label });
+
+    const grad = ctx.createLinearGradient(0, y, 0, padTop + plotH);
+    grad.addColorStop(0, '#ff3b30');
+    grad.addColorStop(1, '#8b0000');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, barW, barH);
+
+    if(series.length <= 12 || idx % 2 === 0){
+      ctx.fillStyle = '#bdbdbd';
+      ctx.font = '10px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(d.label, cx, padTop + plotH + 8);
+    }
+  });
+
+  if(points.length > 1){
+    ctx.strokeStyle = '#ffd27d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    points.forEach((p, idx) => {
+      if(idx === 0) ctx.moveTo(p.cx, p.y);
+      else ctx.lineTo(p.cx, p.y);
+    });
+    ctx.stroke();
+  }
+
+  points.forEach(p => {
+    ctx.fillStyle = '#ffd27d';
+    ctx.beginPath();
+    ctx.arc(p.cx, p.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
 
 function hitungMenuTerlaris(transaksiList){
   const rekapMenu = {};
-
   const daftarTopingDikenal = ['tetelan', 'kikil', 'mentai', 'k. seblak', 'k.seblak', 'kerupuk seblak', 'tahu'];
-  const daftarIsiDiabaikan = new Set([
-    'bihun',
-    'mie',
-    'mi',
-    'toge',
-    'tauge',
-    'sawi'
-  ]);
+  const daftarIsiDiabaikan = new Set(['bihun', 'mie', 'mi', 'toge', 'tauge', 'sawi']);
 
   function adalahIsi(nama){
     const k = String(nama || '')
@@ -352,11 +735,7 @@ function hitungMenuTerlaris(transaksiList){
     if(adalahIsi(bersih)) return;
 
     if(!rekapMenu[bersih]){
-      rekapMenu[bersih] = {
-        nama: bersih,
-        porsi: 0,
-        orderCount: 0
-      };
+      rekapMenu[bersih] = { nama: bersih, porsi: 0, orderCount: 0 };
     }
     rekapMenu[bersih].porsi += qtyItem;
     orderSet.add(bersih);
@@ -367,37 +746,30 @@ function hitungMenuTerlaris(transaksiList){
     let sisa = String(namaUtama || '').replace(/\s+/g, ' ').trim();
     if(!sisa) return hasil;
 
-    // 1. Jika ada "Mie Ayam" di awal/bagian depan
-    const matchMieAyam = sisa.match(/^mie\s+ayam\b/i);
-    if(matchMieAyam){
+    sisa = sisa.replace(/\bmentai\b/gi, match => {
+      const tp = rapikanLabelItem(match);
+      if(tp && !topingDitemukan.includes(tp)) topingDitemukan.push(tp);
+      return '';
+    }).replace(/\s+/g, ' ').trim();
+
+    if(/\bmie\s+ayam\b/i.test(sisa)){
       hasil.push('Mie Ayam');
-      sisa = sisa.replace(/^mie\s+ayam\b/i, '').trim();
+      sisa = sisa.replace(/\bmie\s+ayam\b/gi, '').trim();
     }
 
-    // 2. Jika ada "Mie Jebew" di awal/bagian depan
-    const matchMieJebew = sisa.match(/^mie\s+jebew\b/i);
-    if(matchMieJebew){
+    if(/\bmie\s+jebew\b/i.test(sisa)){
       hasil.push('Mie Jebew');
-      sisa = sisa.replace(/^mie\s+jebew\b/i, '').trim();
+      sisa = sisa.replace(/\bmie\s+jebew\b/gi, '').trim();
     }
 
-    // 3. Jika sisa teks mengandung "bakso ..." (misal "Bakso Daging", "Bakso Urat Dll", "Bakso Jumbo")
-    if(sisa){
-      // Buang kata sambung/penjelas umum yang tidak berdiri sendiri
-      const sisaBersih = sisa
-        .replace(/^\+\s*/g, '')
-        .replace(/\bdll\b/gi, '')
-        .replace(/\bmentai\b/gi, match => {
-          const tp = rapikanLabelItem(match);
-          if(tp && !topingDitemukan.includes(tp)) topingDitemukan.push(tp);
-          return '';
-        })
-        .replace(/\s+/g, ' ')
-        .trim();
+    const sisaBersih = sisa
+      .replace(/^\+\s*/g, '')
+      .replace(/\bdll\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
 
-      if(sisaBersih && !adalahIsi(sisaBersih)){
-        hasil.push(sisaBersih);
-      }
+    if(/\bbakso\b/i.test(sisaBersih) && !adalahIsi(sisaBersih)){
+      hasil.push(sisaBersih);
     }
 
     return hasil;
@@ -416,10 +788,7 @@ function hitungMenuTerlaris(transaksiList){
       let adaCocok = false;
       while((m = regexItem.exec(bagian)) !== null){
         adaCocok = true;
-        itemTerdeteksi.push({
-          mentah: m[1].trim(),
-          qty: parseInt(m[2], 10) || 0
-        });
+        itemTerdeteksi.push({ mentah: m[1].trim(), qty: parseInt(m[2], 10) || 0 });
       }
       if(!adaCocok && bagian.trim()){
         itemTerdeteksi.push({ mentah: bagian.trim(), qty: 1 });
@@ -430,10 +799,8 @@ function hitungMenuTerlaris(transaksiList){
 
     itemTerdeteksi.forEach(item => {
       if(!item.mentah || item.qty <= 0) return;
-
       const topingDitemukan = [];
 
-      // 1. Ambil toping dari blok [...] lengkap maupun terpotong, abaikan segmen Isi: ...
       const kurungMatches = [...item.mentah.matchAll(/\[([^\]]*)\]?/g)];
       kurungMatches.forEach(km => {
         const isiKurung = km[1] || '';
@@ -451,7 +818,6 @@ function hitungMenuTerlaris(transaksiList){
         });
       });
 
-      // 2. Bersihkan bagian mulai dari "[", "Isi:", atau "|"
       let teksTanpaKurung = item.mentah
         .replace(/\[[^\]]*\]?/g, '')
         .replace(/\bisi\s*:.*$/i, '')
@@ -460,11 +826,9 @@ function hitungMenuTerlaris(transaksiList){
 
       if(adalahIsi(teksTanpaKurung)) return;
 
-      // 3. Pisahkan toping jika ada tanda "+"
       if(teksTanpaKurung.includes('+')){
         const bagianPlus = teksTanpaKurung.split('+');
         teksTanpaKurung = bagianPlus[0].trim();
-
         for(let idx = 1; idx < bagianPlus.length; idx++){
           bagianPlus[idx].split(',').forEach(tp => {
             const namaTp = rapikanLabelItem(tp);
@@ -473,9 +837,7 @@ function hitungMenuTerlaris(transaksiList){
         }
       }
 
-      // 4. Ekstrak toping dikenal jika menempel pada teks menu utama
       daftarTopingDikenal.forEach(tpKey => {
-        // Jangan potong "mentai" dari "Dimsum Mentai"
         if(tpKey === 'mentai' && /\bdimsum\b/i.test(teksTanpaKurung)) return;
         const regexAkhir = new RegExp('\\b' + tpKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
         if(regexAkhir.test(teksTanpaKurung)){
@@ -487,13 +849,17 @@ function hitungMenuTerlaris(transaksiList){
         }
       });
 
-      // 5. Pecah komponen menu utama (misal Mie Ayam Bakso Daging -> Mie Ayam & Bakso Daging)
+      if(!/\bdimsum\b/i.test(item.mentah) && /\bmentai\b/i.test(item.mentah)){
+        if(!topingDitemukan.includes('Mentai')){
+          topingDitemukan.push('Mentai');
+        }
+      }
+
       const komponenUtama = pecahKomponenMenuUtama(teksTanpaKurung, topingDitemukan);
       komponenUtama.forEach(namaKomp => {
         tambahKeRekap(namaKomp, item.qty, menuTerhitungDiOrderIni);
       });
 
-      // 6. Catat tiap toping sebagai item terpisah
       const topingUnik = [...new Set(topingDitemukan)];
       topingUnik.forEach(namaToping => {
         tambahKeRekap(namaToping, item.qty, menuTerhitungDiOrderIni);
@@ -514,8 +880,7 @@ function hitungMenuTerlaris(transaksiList){
       return a.nama.localeCompare(b.nama, 'id');
     })
     .slice(0, 10);
-   }
-   
+}
 
 async function hapusTransaksiById(targetId){
   if(!targetId) return;
@@ -636,6 +1001,8 @@ function renderDashboard(){
     `Halaman ${halamanAktif} dari ${totalHalaman} (menampilkan ${barisHalaman.length} dari ${terurutBaru.length} order)`;
   document.getElementById('btnPrev').disabled = halamanAktif <= 1;
   document.getElementById('btnNext').disabled = halamanAktif >= totalHalaman;
+
+  renderGrafikPenjualan();
 }
 
 async function muatData(){
@@ -679,8 +1046,11 @@ function resetRekap(){
 window.addEventListener('storage', e => {
   if(e.key === STORAGE_ORDERS_KEY) muatData();
 });
+window.addEventListener('resize', () => {
+  if(sectionAktif === 'grafik' || sectionAktif === 'semua') renderGrafikPenjualan();
+});
 
 muatData();
- </script>
+</script>
 </body>
 </html>
