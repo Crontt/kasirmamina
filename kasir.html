@@ -31,6 +31,36 @@ header img{width:82px;height:82px;border-radius:50%;border:3px solid #fff;object
   border-bottom:1px solid #262626;
   overflow:hidden;
 }
+.menu-toggle-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.hamburger-btn{
+  border:1px solid #333;
+  background:#1f1f1f;
+  color:#fff;
+  width:38px;
+  height:36px;
+  border-radius:10px;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.hamburger-btn:active{background:#333}
+.active-kat-pill{
+  font-size:12px;
+  color:#ffd27d;
+  background:#1b1b1b;
+  border:1px solid #333;
+  padding:5px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+}
 .promo-track{
   flex:1;
   min-width:0;
@@ -112,6 +142,7 @@ header img{width:82px;height:82px;border-radius:50%;border:3px solid #fff;object
 .price{color:#ffd27d;font-weight:bold}
 .small{color:var(--muted);font-size:13px}
 .btn{border:none;background:var(--green);color:#fff;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn2{background:var(--accent)}
 .btn-blue{background:var(--blue)}
 .btn-add{margin-top:8px;width:100%;padding:7px 10px;font-size:12px;border-radius:10px;background:#2b8a3e;color:#fff;border:none;cursor:pointer;font-weight:bold}
@@ -165,43 +196,16 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
   margin-left:6px;
 }
 .table-wrap{overflow-x:auto}
-.order-table{
-  width:100%;
-  border-collapse:collapse;
-  margin-top:10px;
-  font-size:13px;
-}
-.order-table th,.order-table td{
-  padding:10px;
-  border-bottom:1px solid #2d2d2d;
-  text-align:left;
-  vertical-align:top;
-  font-size:13px;
-}
-.order-table th{
-  color:#ffd27d;
-  background:#181818;
-}
-.pesanan-cell{
-  white-space:pre-line;
-  line-height:1.45;
-  font-size:13px;
-  min-width:170px;
-}
+.order-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.order-table th,.order-table td{padding:10px;border-bottom:1px solid #2d2d2d;text-align:left;vertical-align:top;font-size:13px}
+.order-table th{color:#ffd27d;background:#181818}
+.pesanan-cell{white-space:pre-line;line-height:1.45;font-size:13px;min-width:170px}
 
 @media (max-width: 600px){
-  .order-table th,.order-table td{
-    padding:10px;
-    font-size:13px;
-  }
-  .pesanan-cell{
-    font-size:13px;
-    line-height:1.45;
-    min-width:170px;
-    word-break:break-word;
-  }
+  .order-table th,.order-table td{padding:10px;font-size:13px}
+  .pesanan-cell{font-size:13px;line-height:1.45;min-width:170px;word-break:break-word}
 }
-  
+
 #strukBox{display:none;margin-top:14px}
 .struk-paper{font-family:'Courier New',Courier,monospace;max-width:360px;margin:auto;background:#171717;color:#fff;padding:16px;border-radius:12px;border:1px dashed #777}
 .struk-header{text-align:center;border-bottom:1px dashed #777;padding-bottom:8px;margin-bottom:8px}
@@ -309,14 +313,6 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
     </div>
 
     <div class="table-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px">
-      <div class="small" id="pagerOrderInfo">Halaman 1 dari 1 (0 order hari ini)</div>
-      <div style="display:flex;gap:8px">
-      <button class="btn" id="btnPrevOrder" style="padding:7px 12px;font-size:12px;background:#333" onclick="gantiHalamanOrder(-1)">Prev</button>
-      <button class="btn" id="btnNextOrder" style="padding:7px 12px;font-size:12px;background:#333" onclick="gantiHalamanOrder(1)">Next</button>
-      </div>
-          </div>
-      
       <table class="order-table">
         <thead>
           <tr>
@@ -331,6 +327,14 @@ input{width:100%;padding:12px;border:none;border-radius:12px;background:#2a2a2a;
           <tr><td colspan="5" class="small">Belum ada pesanan hari ini.</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px">
+      <div class="small" id="pagerOrderInfo">Halaman 1 dari 1 (0 order hari ini)</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="btnPrevOrder" style="padding:7px 12px;font-size:12px;background:#333" onclick="gantiHalamanOrder(-1)">Prev</button>
+        <button class="btn" id="btnNextOrder" style="padding:7px 12px;font-size:12px;background:#333" onclick="gantiHalamanOrder(1)">Next</button>
+      </div>
     </div>
   </div>
 </div>
@@ -353,6 +357,7 @@ function logoutAkun(){
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxewja13vpiKOygPa4meKwupI-kRd5qIQRPzHl-mexuwEkPt05LDMYGTZjzAAwlQZ-9qQ/exec';
 const STORAGE_ORDERS_KEY = 'maminaOrders';
 const STORAGE_ACTIVE_ID_KEY = 'maminaActiveOrderId';
+const ORDER_PER_HALAMAN = 10;
 
 let cart = [];
 let pilihanSementara = {};
@@ -360,17 +365,20 @@ let jumlahSementara = {};
 let cartAutoCloseTimer = null;
 let drawerAutoCloseTimer = null;
 let activeOrderId = sessionStorage.getItem(STORAGE_ACTIVE_ID_KEY) || null;
+let halamanOrderKasir = 1;
 
 const menu = [
   ['Bakso 1/2', 5000, 'bakso'],['Bakso Daging', 10000, 'bakso'], ['Bakso Urat', 15000, 'bakso'], ['Bakso Mercon', 15000, 'bakso'],
   ['Bakso Keju', 15000, 'bakso'], ['Bakso Telur', 15000, 'bakso'], ['Bakso Daging Jumbo', 20000, 'bakso'],
   ['Mie Ayam', 10000, 'mie'], ['Mie Ayam Tulang', 15000, 'mie'], ['Mie Ayam Bakso Kecil', 13000, 'mie'],
-  ['Mie Ayam Bakso Daging', 18000, 'mie'], ['Mie Ayam Bakso Urat Dll', 24000, 'mie'], ['Mie Ayam Bakso Jumbo', 29000, 'mie'], ['Mie Jebew Bakso Daging', 12000, 'mie'], ['Mie Jebew Bakso Daging Mentai', 15000, 'mie'], ['Mie Jebew Bakso Urat Dll', 20000, 'mie'],['Mie Jebew Bakso Urat Dll Mentai', 23000, 'mie'],
+  ['Mie Ayam Bakso Daging', 18000, 'mie'], ['Mie Ayam Bakso Urat Dll', 24000, 'mie'], ['Mie Ayam Bakso Jumbo', 29000, 'mie'],
+  ['Mie Jebew Bakso Daging', 12000, 'mie'], ['Mie Jebew Bakso Daging Mentai', 15000, 'mie'],
+  ['Mie Jebew Bakso Urat Dll', 20000, 'mie'], ['Mie Jebew Bakso Urat Dll Mentai', 23000, 'mie'],
   ['Dimsum Ori isi 3', 10000, 'dimsum'], ['Dimsum Ori isi 6', 20000, 'dimsum'],
   ['Dimsum Mentai isi 3', 12000, 'dimsum'], ['Dimsum Mentai isi 6', 23000, 'dimsum'],
   ['D/P Jeruk', 5000, 'minum'], ['Pop Es', 5000, 'minum'], ['D/P Teh Manis', 4000, 'minum'], ['Es Nutrisari', 4000, 'minum'], ['Es Tea Jus', 2000, 'minum'],
   ['Sate Marangi', 15000, 'sate'],
-  ['Nasi', 5000, 'lain'], ['Nasi 1/2', 3000, 'lain'], ['Kerupuk1.5', 1500, 'lain'], ['Kerupuk', 1000, 'lain'], ['Tahu', 1000, 'lain'],
+  ['Nasi', 5000, 'lain'], ['Nasi 1/2', 3000, 'lain'], ['Kerupuk1.5', 1500, 'lain'], ['Kerupuk', 1000, 'lain'], ['Tahu', 1000, 'lain']
 ];
 
 const menuBaksoChecklist = [
@@ -506,15 +514,12 @@ function hapusOrderDariSheet(orderId){
     body: JSON.stringify({ action: 'delete', id: orderId })
   }).catch(() => {});
 }
-  
-const ORDER_PER_HALAMAN = 10;
-let halamanOrderKasir = 1;
 
 function gantiHalamanOrder(delta){
   halamanOrderKasir = Math.max(1, halamanOrderKasir + delta);
   renderRincianOrder(ambilSemuaOrder());
 }
-  
+
 function renderRincianOrder(list){
   const body = document.getElementById('rincianOrderBody');
   const countBadge = document.getElementById('jumlahOrderMasuk');
@@ -580,7 +585,7 @@ async function muatRincianOrder(){
       renderRincianOrder(arr);
       if(infoEl){
         infoEl.innerText = `Tersinkron (${hariIniCount} order hari ini) • Pembaruan: ${new Date().toLocaleTimeString('id-ID')}`;
-  }
+      }
       return;
     }
   } catch (e) {}
