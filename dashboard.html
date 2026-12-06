@@ -692,7 +692,6 @@ function renderGrafikPenjualan(){
     ctx.arc(p.cx, p.y, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tampilkan nominal di atas titik/garis jika ada transaksi
     if(p.val > 0){
       const labelNominal = chartMetric === 'omzet'
         ? (p.val >= 1000 ? Math.round(p.val / 1000) + 'rb' : String(p.val))
@@ -704,25 +703,8 @@ function renderGrafikPenjualan(){
       ctx.textBaseline = 'bottom';
       ctx.fillText(labelNominal, p.cx, p.y - 6);
     }
-  });    ctx.fillStyle = '#ffd27d';
-    ctx.beginPath();
-    ctx.arc(p.cx, p.y, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tampilkan nominal di atas titik/garis jika ada transaksi
-    if(p.val > 0){
-      const labelNominal = chartMetric === 'omzet'
-        ? (p.val >= 1000 ? Math.round(p.val / 1000) + 'rb' : String(p.val))
-        : String(p.val);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(labelNominal, p.cx, p.y - 6);
-    }
-  };
-
+  });
+}
 function hitungMenuTerlaris(transaksiList){
   const rekapMenu = {};
   const daftarTopingDikenal = ['tetelan', 'kikil', 'mentai', 'k. seblak', 'k.seblak', 'kerupuk seblak', 'tahu'];
