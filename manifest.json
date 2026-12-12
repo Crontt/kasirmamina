@@ -10,12 +10,14 @@
     {
       "src": "WhatsApp Image 2026-02-05 at 02.14.50.jpeg",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
       "src": "WhatsApp Image 2026-02-05 at 02.14.50.jpeg",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
