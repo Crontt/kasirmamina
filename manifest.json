@@ -8,13 +8,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "Whatsapp Image 2026-02-05 at 02.14.30.jpeg",
+      "src": "logo.jpeg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "Whatsapp Image 2026-02-05 at 02.14.30.jpeg",
+      "src": "logo.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
