@@ -897,7 +897,7 @@ function hitungMenuTerlaris(transaksiList){
       if(b.orderCount !== a.orderCount) return b.orderCount - a.orderCount;
       return a.nama.localeCompare(b.nama, 'id');
     })
-    .slice(0, 10);
+    .slice(0, 20);
 }
 
 async function hapusTransaksiById(targetId){
