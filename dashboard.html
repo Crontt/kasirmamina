@@ -760,37 +760,43 @@ function hitungMenuTerlaris(transaksiList){
   }
 
   function pecahKomponenMenuUtama(namaUtama, topingDitemukan){
-    const hasil = [];
-    let sisa = String(namaUtama || '').replace(/\s+/g, ' ').trim();
-    if(!sisa) return hasil;
+  const hasil = [];
+  let sisa = String(namaUtama || '').replace(/\s+/g, ' ').trim();
+  if(!sisa) return hasil;
 
-    sisa = sisa.replace(/\bmentai\b/gi, match => {
-      const tp = rapikanLabelItem(match);
-      if(tp && !topingDitemukan.includes(tp)) topingDitemukan.push(tp);
-      return '';
-    }).replace(/\s+/g, ' ').trim();
-
-    if(/\bmie\s+ayam\b/i.test(sisa)){
-      hasil.push('Mie Ayam');
-      sisa = sisa.replace(/\bmie\s+ayam\b/gi, '').trim();
-    }
-
-    if(/\bmie\s+jebew\b/i.test(sisa)){
-      hasil.push('Mie Jebew');
-      sisa = sisa.replace(/\bmie\s+jebew\b/gi, '').trim();
-    }
-
-    const sisaBersih = sisa
-      .replace(/^\+\s*/g, '')
-      .replace(/\bdll\b/gi, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if(/\bbakso\b/i.test(sisaBersih) && !adalahIsi(sisaBersih)){
-      hasil.push(sisaBersih);
-    }
-
+  // Tangkap item Dimsum utuh lebih dulu sebelum aturan 'mentai' memotong namanya
+  if(/^dimsum\b/i.test(sisa)){
+    hasil.push(sisa);
     return hasil;
+  }
+
+  sisa = sisa.replace(/\bmentai\b/gi, match => {
+    const tp = rapikanLabelItem(match);
+    if(tp && !topingDitemukan.includes(tp)) topingDitemukan.push(tp);
+    return '';
+  }).replace(/\s+/g, ' ').trim();
+
+  if(/\bmie\s+ayam\b/i.test(sisa)){
+    hasil.push('Mie Ayam');
+    sisa = sisa.replace(/\bmie\s+ayam\b/gi, '').trim();
+  }
+
+  if(/\bmie\s+jebew\b/i.test(sisa)){
+    hasil.push('Mie Jebew');
+    sisa = sisa.replace(/\bmie\s+jebew\b/gi, '').trim();
+  }
+
+  const sisaBersih = sisa
+    .replace(/^\+|\+$/g, '')
+    .replace(/\bdan\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if(/\bbakso\b/i.test(sisaBersih) && !adalahIsi(sisaBersih)){
+    hasil.push(sisaBersih);
+  }
+
+  return hasil;
   }
 
   transaksiList.forEach(trx => {
@@ -855,23 +861,25 @@ function hitungMenuTerlaris(transaksiList){
         }
       }
 
-      daftarTopingDikenal.forEach(tpKey => {
-        if(tpKey === 'mentai' && /\bdimsum\b/i.test(teksTanpaKurung)) return;
-        const regexAkhir = new RegExp('\\b' + tpKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-        if(regexAkhir.test(teksTanpaKurung)){
-          teksTanpaKurung = teksTanpaKurung.replace(regexAkhir, '').trim();
-          const namaTp = rapikanLabelItem(tpKey);
-          if(namaTp && !adalahIsi(namaTp) && !topingDitemukan.includes(namaTp)){
-            topingDitemukan.push(namaTp);
-          }
-        }
-      });
+      const adalahDimsum = /\bdimsum\b/i.test(item.mentah);
 
-      if(!/\bdimsum\b/i.test(item.mentah) && /\bmentai\b/i.test(item.mentah)){
-        if(!topingDitemukan.includes('Mentai')){
-          topingDitemukan.push('Mentai');
-        }
-      }
+daftarTopingDikenal.forEach(tpKey => {
+  if(tpKey === 'mentai' && (adalahDimsum || /\bisi\b/i.test(tekstTanpaKurung))) return;
+  const regexAkhir = new RegExp('\\b' + tpKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  if(regexAkhir.test(tekstTanpaKurung)){
+    tekstTanpaKurung = tekstTanpaKurung.replace(regexAkhir, '').trim();
+    const namaTp = rapikanLabelItem(tpKey);
+    if(namaTp && !adalahIsi(namaTp) && !topingDitemukan.includes(namaTp)){
+      topingDitemukan.push(namaTp);
+    }
+  }
+});
+
+if(!adalahDimsum && /\bmentai\b/i.test(item.mentah)){
+  if(!topingDitemukan.includes('Mentai')){
+    topingDitemukan.push('Mentai');
+  }
+}
 
       const komponenUtama = pecahKomponenMenuUtama(teksTanpaKurung, topingDitemukan);
       komponenUtama.forEach(namaKomp => {
