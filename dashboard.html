@@ -711,7 +711,7 @@ function renderGrafikPenjualan(){
       ctx.fillText(labelNominal, p.cx, p.y - 6);
     }
   });
-}
+
 function hitungMenuTerlaris(transaksiList){
   const rekapMenu = {};
   const daftarTopingDikenal = ['tetelan', 'kikil', 'mentai', 'k. seblak', 'k.seblak', 'kerupuk seblak', 'tahu'];
@@ -720,8 +720,8 @@ function hitungMenuTerlaris(transaksiList){
   function adalahIsi(nama){
     const k = String(nama || '')
       .toLowerCase()
-      .replace(/\bisi\s*:\s*/g, '')
-      .replace(/[|\[\]]/g, '')
+      .replace(/\bisi\s*\S*/g, ' ')
+      .replace(/[[\]|]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
     if(!k) return false;
@@ -749,7 +749,7 @@ function hitungMenuTerlaris(transaksiList){
 
   function tambahKeRekap(namaItem, qtyItem, orderSet){
     const bersih = rapikanLabelItem(namaItem);
-    if(!bersih || qtyItem <= 0) return;
+    if(!bersih || !qtyItem || qtyItem <= 0) return;
     if(adalahIsi(bersih)) return;
 
     if(!rekapMenu[bersih]){
@@ -760,43 +760,42 @@ function hitungMenuTerlaris(transaksiList){
   }
 
   function pecahKomponenMenuUtama(namaUtama, topingDitemukan){
-  const hasil = [];
-  let sisa = String(namaUtama || '').replace(/\s+/g, ' ').trim();
-  if(!sisa) return hasil;
+    const hasil = [];
+    let sisa = String(namaUtama || '').replace(/\s+/g, ' ').trim();
+    if(!sisa) return hasil;
 
-  // Tangkap item Dimsum utuh lebih dulu sebelum aturan 'mentai' memotong namanya
-  if(/^dimsum\b/i.test(sisa)){
-    hasil.push(sisa);
+    if(/^dimsum\b/i.test(sisa)){
+      hasil.push(sisa);
+      return hasil;
+    }
+
+    sisa = sisa.replace(/\bmentai\b/gi, match => {
+      const tp = rapikanLabelItem(match);
+      if(tp && !topingDitemukan.includes(tp)) topingDitemukan.push(tp);
+      return '';
+    }).replace(/\s+/g, ' ').trim();
+
+    if(/\bmie\s+ayam\b/i.test(sisa)){
+      hasil.push('Mie Ayam');
+      sisa = sisa.replace(/\bmie\s+ayam\b/gi, '').trim();
+    }
+
+    if(/\bmie\s+jebew\b/i.test(sisa)){
+      hasil.push('Mie Jebew');
+      sisa = sisa.replace(/\bmie\s+jebew\b/gi, '').trim();
+    }
+
+    const sisaBersih = sisa
+      .replace(/^\+|\+$/g, '')
+      .replace(/\bdan\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if(/\bbakso\b/i.test(sisaBersih) && !adalahIsi(sisaBersih)){
+      hasil.push(sisaBersih);
+    }
+
     return hasil;
-  }
-
-  sisa = sisa.replace(/\bmentai\b/gi, match => {
-    const tp = rapikanLabelItem(match);
-    if(tp && !topingDitemukan.includes(tp)) topingDitemukan.push(tp);
-    return '';
-  }).replace(/\s+/g, ' ').trim();
-
-  if(/\bmie\s+ayam\b/i.test(sisa)){
-    hasil.push('Mie Ayam');
-    sisa = sisa.replace(/\bmie\s+ayam\b/gi, '').trim();
-  }
-
-  if(/\bmie\s+jebew\b/i.test(sisa)){
-    hasil.push('Mie Jebew');
-    sisa = sisa.replace(/\bmie\s+jebew\b/gi, '').trim();
-  }
-
-  const sisaBersih = sisa
-    .replace(/^\+|\+$/g, '')
-    .replace(/\bdan\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if(/\bbakso\b/i.test(sisaBersih) && !adalahIsi(sisaBersih)){
-    hasil.push(sisaBersih);
-  }
-
-  return hasil;
   }
 
   transaksiList.forEach(trx => {
@@ -807,12 +806,16 @@ function hitungMenuTerlaris(transaksiList){
     const itemTerdeteksi = [];
 
     potonganKasus.forEach(bagian => {
-      const regexItem = /(.*?)\s*x(\d+)(?=\s+(?:[A-Za-z0-9(]|$)|$)/gi;
+      const regexItem = /(?:(?!\s+x\d+\b).)+?\s+x\d+\b/gi;
       let m;
       let adaCocok = false;
       while((m = regexItem.exec(bagian)) !== null){
         adaCocok = true;
-        itemTerdeteksi.push({ mentah: m[1].trim(), qty: parseInt(m[2], 10) || 0 });
+        const matchUtuh = m[0].trim();
+        const splitQty = matchUtuh.match(/^(.*?)\s+x(\d+)$/i);
+        if(splitQty){
+          itemTerdeteksi.push({ mentah: splitQty[1].trim(), qty: parseInt(splitQty[2], 10) || 0 });
+        }
       }
       if(!adaCocok && bagian.trim()){
         itemTerdeteksi.push({ mentah: bagian.trim(), qty: 1 });
@@ -825,13 +828,13 @@ function hitungMenuTerlaris(transaksiList){
       if(!item.mentah || item.qty <= 0) return;
       const topingDitemukan = [];
 
-      const kurungMatches = [...item.mentah.matchAll(/\[([^\]]*)\]?/g)];
+      const kurungMatches = [...item.mentah.matchAll(/\[([^\]]+)\]/g)];
       kurungMatches.forEach(km => {
         const isiKurung = km[1] || '';
         const segmen = isiKurung.split('|');
         segmen.forEach(seg => {
           const segTrim = seg.trim();
-          if(/^isi\s*:/i.test(segTrim)) return;
+          if(/^\s*isi\s*:/i.test(segTrim)) return;
           const matchToping = segTrim.match(/toping\s*:\s*(.+)$/i);
           if(matchToping && !/tanpa\s*toping/i.test(matchToping[1])){
             matchToping[1].split(',').forEach(tp => {
@@ -843,9 +846,10 @@ function hitungMenuTerlaris(transaksiList){
       });
 
       let teksTanpaKurung = item.mentah
-        .replace(/\[[^\]]*\]?/g, '')
-        .replace(/\bisi\s*:.*$/i, '')
-        .replace(/\|.*$/i, '')
+        .replace(/\[[^\]]+\]/g, ' ')
+        .replace(/\bisi\s*:.*$/i, ' ')
+        .replace(/\|.*$/i, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
 
       if(adalahIsi(teksTanpaKurung)) return;
@@ -863,23 +867,17 @@ function hitungMenuTerlaris(transaksiList){
 
       const adalahDimsum = /\bdimsum\b/i.test(item.mentah);
 
-daftarTopingDikenal.forEach(tpKey => {
-  if(tpKey === 'mentai' && (adalahDimsum || /\bisi\b/i.test(tekstTanpaKurung))) return;
-  const regexAkhir = new RegExp('\\b' + tpKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-  if(regexAkhir.test(tekstTanpaKurung)){
-    tekstTanpaKurung = tekstTanpaKurung.replace(regexAkhir, '').trim();
-    const namaTp = rapikanLabelItem(tpKey);
-    if(namaTp && !adalahIsi(namaTp) && !topingDitemukan.includes(namaTp)){
-      topingDitemukan.push(namaTp);
-    }
-  }
-});
-
-if(!adalahDimsum && /\bmentai\b/i.test(item.mentah)){
-  if(!topingDitemukan.includes('Mentai')){
-    topingDitemukan.push('Mentai');
-  }
-}
+      daftarTopingDikenal.forEach(tpKey => {
+        if(tpKey === 'mentai' && (adalahDimsum || /\bisi\b/i.test(teksTanpaKurung))) return;
+        const regexAkhir = new RegExp('\\b' + tpKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        if(regexAkhir.test(teksTanpaKurung)){
+          teksTanpaKurung = teksTanpaKurung.replace(regexAkhir, '').trim();
+          const namaTp = rapikanLabelItem(tpKey);
+          if(namaTp && !adalahIsi(namaTp) && !topingDitemukan.includes(namaTp)){
+            topingDitemukan.push(namaTp);
+          }
+        }
+      });
 
       const komponenUtama = pecahKomponenMenuUtama(teksTanpaKurung, topingDitemukan);
       komponenUtama.forEach(namaKomp => {
@@ -899,14 +897,13 @@ if(!adalahDimsum && /\bmentai\b/i.test(item.mentah)){
     });
   });
 
-  return Object.values(rekapMenu)
-    .sort((a, b) => {
-      if(b.porsi !== a.porsi) return b.porsi - a.porsi;
-      if(b.orderCount !== a.orderCount) return b.orderCount - a.orderCount;
-      return a.nama.localeCompare(b.nama, 'id');
-    })
-    .slice(0, 20);
-}
+  return Object.values(rekapMenu).sort((a, b) => {
+    if(b.porsi !== a.porsi) return b.porsi - a.porsi;
+    if(b.orderCount !== a.orderCount) return b.orderCount - a.orderCount;
+    return a.nama.localeCompare(b.nama, 'id');
+  });
+  }
+                          
 
 async function hapusTransaksiById(targetId){
   if(!targetId) return;
